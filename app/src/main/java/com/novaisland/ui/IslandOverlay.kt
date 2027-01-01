@@ -54,7 +54,7 @@ fun Island() {
     val s = raw.copy(title = raw.title.takeIf { set.music }, timer = if (set.timers) raw.timer else 0)
     // A second activity splits off into its own bubble.
     val busy = s.title != null || s.timer > 0
-    val note = s.alert != null && busy && !s.hold
+    val note = s.alert != null && s.bubbleVisible && busy && !s.hold
     val split = set.bubble && !s.expanded && !s.hold && (note || (s.timer > 0 && s.title != null))
     Row {
         if (split) Spacer(Modifier.width(42.dp)) // keeps the pill centred on the camera
@@ -97,29 +97,40 @@ private fun Pill() {
     val raw by IslandController.state.collectAsState()
     val set by IslandController.settings.collectAsState()
     val s = raw.copy(title = raw.title.takeIf { set.music }, timer = if (set.timers) raw.timer else 0)
-    val alert = s.alert.takeIf { s.hold || (s.title == null && s.timer == 0) }
+    val alert = s.alert.takeIf { s.hold || (s.title == null && s.timer == 0) || !s.bubbleVisible }
     val active = alert != null || s.title != null || s.timer > 0
     val open = alert != null || (s.expanded && (s.title != null || s.timer > 0))
     val width by animateDpAsState(
-        if (open) 344.dp else if (active) (set.width + 90).dp else set.width.dp,
+        if (open) set.expandedWidth.dp else if (active) (set.width + 90).dp else set.width.dp,
         spring(1f - set.bounce, 320f * set.speed), label = "width")
-    val radius by animateDpAsState(if (open) 34.dp else listOf(20, 12, 7)[set.shape].dp, spring(0.9f, 320f * set.speed), label = "radius")
+    val radius by animateDpAsState(if (open) set.cornerRadius.dp else listOf(20, 12, 7)[set.shape].dp, spring(0.9f, 320f * set.speed), label = "radius")
+    if (set.hideIdle && !active) return
     val blur = motionBlur(open)
     val time = "%d:%02d".format(s.timer / 60, s.timer % 60)
     val context = LocalContext.current
-    val tint by animateColorAsState(remember(s.art) {
-        val pixel = s.art?.let { runCatching { Bitmap.createScaledBitmap(it, 1, 1, true).getPixel(0, 0) }.getOrNull() }
-        if (pixel == null) Color(0xFF333338) else {
-            val hsv = FloatArray(3)
-            android.graphics.Color.colorToHSV(pixel, hsv)
-            Color.hsv(hsv[0], (hsv[1] * 1.2f).coerceAtMost(1f), hsv[2].coerceIn(0.45f, 0.75f))
-        }
-    }, tween(500), label = "tint")
+    val tint by animateColorAsState(
+        targetValue = remember(s.art, s.alert?.accentColor) {
+            val appColor = s.alert?.accentColor
+            if (appColor != null) Color(appColor) else {
+                val pixel = s.art?.let {
+                    runCatching { Bitmap.createScaledBitmap(it, 1, 1, true).getPixel(0, 0) }.getOrNull()
+                }
+                if (pixel == null) Color(0xFF333338) else {
+                    val hsv = FloatArray(3)
+                    android.graphics.Color.colorToHSV(pixel, hsv)
+                    Color.hsv(hsv[0], (hsv[1] * 1.2f).coerceAtMost(1f), hsv[2].coerceIn(0.45f, 0.75f))
+                }
+            }
+        },
+        animationSpec = tween(420),
+        label = "tint"
+    )
     var last by remember { mutableStateOf(alert) }
     if (alert != null) last = alert
 
     Column(Modifier.padding(top = set.y.dp).width(width).clip(RoundedCornerShape(radius))
         .background(Color.Black)
+        .border(0.55.dp, Color.White.copy(alpha = if (open) 0.14f else 0.08f), RoundedCornerShape(radius))
         .background(Brush.verticalGradient(0f to Color.Transparent, 0.3f to Color.Transparent,
             1f to if (open && alert == null && s.timer == 0) tint else Color.Transparent))
         .combinedClickable(onLongClick = { IslandController.toggle() }) {
@@ -129,9 +140,9 @@ private fun Pill() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             else launchIntent(media)
         }) {
-        Row(Modifier.fillMaxWidth().height(32.dp).blur(blur, BlurredEdgeTreatment.Unbounded).padding(horizontal = 10.dp),
+        Row(Modifier.fillMaxWidth().height(set.capsuleHeight.dp).blur(blur, BlurredEdgeTreatment.Unbounded).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            if (active) {
+            if (active && !open) {
                 if (alert != null) Glyph(Icons.Rounded.NotificationsActive, accent())
                 else if (s.timer > 0) Glyph(Icons.Rounded.Timer, Color(0xFFFFA726))
                 else Art(22)
@@ -161,7 +172,7 @@ private fun Player(s: IslandState, tint: Color) {
     LaunchedEffect(Unit) { while (true) { now = SystemClock.elapsedRealtime(); delay(500) } }
     val pos = (s.pos + if (s.playing) (now - s.at).coerceAtLeast(0) else 0).coerceIn(0, s.dur.coerceAtLeast(0))
     fun clock(ms: Long) = "%d:%02d".format(ms / 60000, ms / 1000 % 60)
-    Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 10.dp)) {
+    Column(Modifier.padding(horizontal = IslandController.settings.collectAsState().value.innerPad.dp).padding(bottom = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Art(64)
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
@@ -203,10 +214,28 @@ private fun NoteCard(alert: Alert, replying: Boolean) {
     val context = LocalContext.current
     var text by remember(alert) { mutableStateOf("") }
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, bottom = 12.dp)) {
-        Column(Modifier.fillMaxWidth().clickable { launchIntent(alert.open); IslandController.release() }) {
-            Line(alert.title); Line(alert.text, Color.Gray)
+        Row(Modifier.fillMaxWidth().clickable { launchIntent(alert.open); IslandController.release() },
+            verticalAlignment = Alignment.CenterVertically) {
+            alert.appIcon?.let { Image(it.asImageBitmap(), null, Modifier.size(30.dp).clip(RoundedCornerShape(8.dp))) }
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Line(alert.title)
+                if (alert.text.isNotBlank()) Line(alert.text, Color.Gray)
+            }
         }
+        if (alert.open != null) TextButton(onClick = {
+            launchIntent(alert.open)
+            IslandController.release()
+        }) { Text("Open") }
         val action = alert.reply
+        val extraActions = alert.actions.filter { it !== action && !it.title.isNullOrBlank() }
+        if (extraActions.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            extraActions.take(3).forEach { item ->
+                TextButton(onClick = {
+                    runCatching { item.actionIntent.send(context, 0, null) }
+                    IslandController.release()
+                }) { Text(item.title.toString(), maxLines = 1) }
+            }
+        }
         if (action != null && !replying) TextButton({ IslandController.hold() }) { Text("Reply") }
         if (action != null && replying) Row(verticalAlignment = Alignment.CenterVertically) {
             val focus = remember { FocusRequester() }
@@ -228,7 +257,6 @@ private fun NoteCard(alert: Alert, replying: Boolean) {
         if (replying) TextButton({ IslandController.release() }) { Text("Close") }
     }
 }
-
 @Composable
 private fun Art(size: Int) {
     val art = IslandController.state.collectAsState().value.art

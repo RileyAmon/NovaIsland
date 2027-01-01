@@ -26,10 +26,18 @@ fun MainScreen() {
                 Button({ context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Open accessibility") }
                 Text("2. Allow notification access for alerts and music")
                 Button({ context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text("Open notification access") }
-                Text("Island height: ${s.y.toInt()}")
+                Text("Island vertical position: ${s.y.toInt()}")
                 Slider(s.y, { IslandController.save(context, s.copy(y = it)) }, valueRange = 0f..24f)
+                Text("Capsule height: ${s.capsuleHeight.toInt()} dp")
+                Slider(s.capsuleHeight, { IslandController.save(context, s.copy(capsuleHeight = it)) }, valueRange = 24f..48f)
                 Text("Island width: ${s.width.toInt()}")
                 Slider(s.width, { IslandController.save(context, s.copy(width = it)) }, valueRange = 80f..180f)
+                Text("Expanded island width: ${s.expandedWidth.toInt()} dp")
+                Slider(s.expandedWidth, { IslandController.save(context, s.copy(expandedWidth = it)) }, valueRange = 260f..420f)
+                Text("Corner roundness: ${s.cornerRadius.toInt()} dp")
+                Slider(s.cornerRadius, { IslandController.save(context, s.copy(cornerRadius = it)) }, valueRange = 16f..48f)
+                Text("Expanded inner side padding: ${s.innerPad.toInt()} dp")
+                Slider(s.innerPad, { IslandController.save(context, s.copy(innerPad = it)) }, valueRange = 8f..32f)
                 Choice("Island shape", listOf("Capsule", "Rounded", "Square"), s.shape) { IslandController.save(context, s.copy(shape = it)) }
                 Choice("Battery style", listOf("iOS", "iOS %", "%", "Ring"), s.battery) { IslandController.save(context, s.copy(battery = it)) }
                 Text("Icon size: ${s.icon.toInt()}")
@@ -55,6 +63,11 @@ fun MainScreen() {
                 Toggle("Notifications", s.alerts) { IslandController.save(context, s.copy(alerts = it)) }
                 Toggle("Timers", s.timers) { IslandController.save(context, s.copy(timers = it)) }
                 Toggle("Split bubble", s.bubble) { IslandController.save(context, s.copy(bubble = it)) }
+                Toggle("Hide when idle", s.hideIdle) { IslandController.save(context, s.copy(hideIdle = it)) }
+                Text("Main notification timeout: ${s.secs.toInt()} s")
+                Slider(s.secs, { IslandController.save(context, s.copy(secs = it)) }, valueRange = 2f..30f)
+                Text("Detached bubble timeout: ${s.bubbleSecs.toInt()} s")
+                Slider(s.bubbleSecs, { IslandController.save(context, s.copy(bubbleSecs = it)) }, valueRange = 1f..15f)
                 Choice("Accent colour", listOf("Blue", "Green", "Purple", "Pink"), s.accent) { IslandController.save(context, s.copy(accent = it)) }
                 Text("Custom status bar")
                 Switch(s.bar, { IslandController.save(context, s.copy(bar = it)) })
