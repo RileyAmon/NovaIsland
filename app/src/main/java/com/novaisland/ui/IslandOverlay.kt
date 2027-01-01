@@ -205,10 +205,24 @@ private fun NoteCard(alert: Alert, replying: Boolean) {
     val context = LocalContext.current
     var text by remember(alert) { mutableStateOf("") }
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, bottom = 12.dp)) {
-        Column(Modifier.fillMaxWidth().clickable { launchIntent(alert.open); IslandController.release() }) {
-            Line(alert.title); Line(alert.text, Color.Gray)
+        Row(Modifier.fillMaxWidth().clickable { launchIntent(alert.open); IslandController.release() },
+            verticalAlignment = Alignment.CenterVertically) {
+            alert.appIcon?.let { Image(it.asImageBitmap(), null, Modifier.size(30.dp).clip(RoundedCornerShape(8.dp))) }
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Line(alert.title)
+                if (alert.text.isNotBlank()) Line(alert.text, Color.Gray)
+            }
         }
         val action = alert.reply
+        val extraActions = alert.actions.filter { it !== action && !it.title.isNullOrBlank() }
+        if (extraActions.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            extraActions.take(3).forEach { item ->
+                TextButton(onClick = {
+                    runCatching { item.actionIntent.send(context, 0) }
+                    IslandController.release()
+                }) { Text(item.title.toString(), maxLines = 1) }
+            }
+        }
         if (action != null && !replying) TextButton({ IslandController.hold() }) { Text("Reply") }
         if (action != null && replying) Row(verticalAlignment = Alignment.CenterVertically) {
             val focus = remember { FocusRequester() }
@@ -230,7 +244,6 @@ private fun NoteCard(alert: Alert, replying: Boolean) {
         if (replying) TextButton({ IslandController.release() }) { Text("Close") }
     }
 }
-
 @Composable
 private fun Art(size: Int) {
     val art = IslandController.state.collectAsState().value.art
