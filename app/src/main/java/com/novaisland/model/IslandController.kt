@@ -13,7 +13,8 @@ data class Alert(
     val reply: android.app.Notification.Action? = null,
     val actions: List<android.app.Notification.Action> = emptyList(),
     val packageName: String = "",
-    val appIcon: Bitmap? = null,\n    val accentColor: Int? = null
+    val appIcon: Bitmap? = null,
+    val accentColor: Int? = null
 )
 data class IslandState(
     val battery: Int = 0, val charging: Boolean = false, val batterySaver: Boolean = false,
