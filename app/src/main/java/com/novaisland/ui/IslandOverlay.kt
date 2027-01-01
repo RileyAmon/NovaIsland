@@ -97,7 +97,7 @@ private fun Pill() {
     val raw by IslandController.state.collectAsState()
     val set by IslandController.settings.collectAsState()
     val s = raw.copy(title = raw.title.takeIf { set.music }, timer = if (set.timers) raw.timer else 0)
-    val alert = s.alert.takeIf { s.hold || (s.title == null && s.timer == 0) }
+    val alert = s.alert.takeIf { s.hold || (s.title == null && s.timer == 0) || !s.bubbleVisible }
     val active = alert != null || s.title != null || s.timer > 0
     val open = alert != null || (s.expanded && (s.title != null || s.timer > 0))
     val width by animateDpAsState(
