@@ -23,9 +23,17 @@ class SystemEventMonitor(private val context: Context) {
                     val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
                     val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
                     val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-                    IslandController.setBattery((level * 100) / scale,
-                        status == BatteryManager.BATTERY_STATUS_CHARGING ||
-                            status == BatteryManager.BATTERY_STATUS_FULL)
+                    val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                        status == BatteryManager.BATTERY_STATUS_FULL
+                    val wasCharging = IslandController.state.value.charging
+                    IslandController.setBattery((level * 100) / scale, charging)
+                    if (charging != wasCharging) {
+                        IslandController.show(com.novaisland.model.Alert(
+                            if (charging) "Charging" else "Charging paused",
+                            if (charging) "Battery connected to power" else "Power disconnected",
+                            null
+                        ))
+                    }
                 }
                 BluetoothAdapter.ACTION_STATE_CHANGED -> {
                     val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
