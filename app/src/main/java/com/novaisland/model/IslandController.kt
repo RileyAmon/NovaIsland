@@ -33,7 +33,7 @@ data class Settings(
     val music: Boolean = true, val alerts: Boolean = true, val timers: Boolean = true, val bubble: Boolean = true,
     val clear: Boolean = true, val accent: Int = 0,
     val innerPad: Float = 16f, val expandedWidth: Float = 344f, val cornerRadius: Float = 34f,
-    val bubbleSecs: Float = 3f, val hideIdle: Boolean = false
+    val bubbleSecs: Float = 3f, val hideIdle: Boolean = false, val capsuleHeight: Float = 32f
 )
 
 object IslandController {
