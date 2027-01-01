@@ -131,7 +131,7 @@ private fun Pill() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             else launchIntent(media)
         }) {
-        Row(Modifier.fillMaxWidth().height(32.dp).blur(blur, BlurredEdgeTreatment.Unbounded).padding(horizontal = 10.dp),
+        Row(Modifier.fillMaxWidth().height(set.capsuleHeight.dp).blur(blur, BlurredEdgeTreatment.Unbounded).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (active && !open) {
                 if (alert != null) Glyph(Icons.Rounded.NotificationsActive, accent())
