@@ -44,7 +44,8 @@ class IslandNotificationListener : NotificationListenerService() {
             reply,
             actions,
             sbn.packageName,
-            icon
+            icon,
+            n.color.takeIf { it != 0 }
         ))
     }
 
