@@ -231,7 +231,7 @@ private fun NoteCard(alert: Alert, replying: Boolean) {
         if (extraActions.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             extraActions.take(3).forEach { item ->
                 TextButton(onClick = {
-                    runCatching { item.actionIntent.send(context, 0) }
+                    runCatching { item.actionIntent.send(context, 0, null) }
                     IslandController.release()
                 }) { Text(item.title.toString(), maxLines = 1) }
             }
