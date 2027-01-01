@@ -19,7 +19,7 @@ data class IslandState(
     val battery: Int = 0, val charging: Boolean = false, val batterySaver: Boolean = false,
     val ringerMode: Int = 2, val wifi: Boolean = false, val bluetooth: Boolean = false,
     val title: String? = null, val artist: String = "", val playing: Boolean = false, val art: Bitmap? = null,
-    val alert: Alert? = null, val timer: Int = 0, val expanded: Boolean = false,
+    val alert: Alert? = null, val bubbleVisible: Boolean = false, val timer: Int = 0, val expanded: Boolean = false,
     val hold: Boolean = false, val signal: Int = 0, val net: String = "", val sim2: Int = -1,
     val pos: Long = 0, val dur: Long = 0, val at: Long = 0, val locked: Boolean = false,
     val lightLeft: Boolean = false, val lightRight: Boolean = false
@@ -86,17 +86,17 @@ object IslandController {
         if (state.value.hold || !settings.value.alerts) return
         alertJob?.cancel()
         bubbleJob?.cancel()
-        state.update { it.copy(alert=alert, expanded=false) }
+        state.update { it.copy(alert=alert, bubbleVisible=true, expanded=false) }
         alertJob = scope.launch {
             delay((settings.value.secs * 1000).toLong().coerceAtLeast(500))
             state.update { it.copy(alert=null, expanded=false) }
         }
-        bubbleJob = scope.launch { delay((settings.value.bubbleSecs * 1000).toLong().coerceAtLeast(500)) }
+        bubbleJob = scope.launch {\n            delay((settings.value.bubbleSecs * 1000).toLong().coerceAtLeast(500))\n            state.update { it.copy(bubbleVisible=false) }\n        }
     }
     fun hold() { alertJob?.cancel(); state.update { it.copy(hold=true, expanded=true) } }
     fun release() {
         alertJob?.cancel()
-        state.update { it.copy(hold=false, alert=null, expanded=false) }
+        bubbleJob?.cancel()\n        state.update { it.copy(hold=false, alert=null, bubbleVisible=false, expanded=false) }
     }
     fun collapse() { if (state.value.hold) release() else state.update { it.copy(expanded=false) } }
     fun timer(seconds: Int) {
