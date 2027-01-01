@@ -56,7 +56,7 @@ object IslandController {
             clear=p.getBoolean("clear",true), accent=p.getInt("accent",0),
             innerPad=p.getFloat("innerPad",16f), expandedWidth=p.getFloat("expandedWidth",344f),
             cornerRadius=p.getFloat("cornerRadius",34f), bubbleSecs=p.getFloat("bubbleSecs",3f),
-            hideIdle=p.getBoolean("hideIdle",false)
+            hideIdle=p.getBoolean("hideIdle",false), capsuleHeight=p.getFloat("capsuleHeight",32f)
         )
     }
     fun save(c: Context, s: Settings) {
@@ -70,7 +70,7 @@ object IslandController {
             .putBoolean("bubble",s.bubble).putBoolean("clear",s.clear).putInt("accent",s.accent)
             .putFloat("innerPad",s.innerPad).putFloat("expandedWidth",s.expandedWidth)
             .putFloat("cornerRadius",s.cornerRadius).putFloat("bubbleSecs",s.bubbleSecs)
-            .putBoolean("hideIdle",s.hideIdle).apply()
+            .putBoolean("hideIdle",s.hideIdle).putFloat("capsuleHeight",s.capsuleHeight).apply()
     }
     fun setBattery(percent: Int, charging: Boolean) = state.update {
         it.copy(battery=percent.coerceIn(0,100), charging=charging)
