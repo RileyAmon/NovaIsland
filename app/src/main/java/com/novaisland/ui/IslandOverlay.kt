@@ -222,6 +222,10 @@ private fun NoteCard(alert: Alert, replying: Boolean) {
                 if (alert.text.isNotBlank()) Line(alert.text, Color.Gray)
             }
         }
+        if (alert.open != null) TextButton(onClick = {
+            launchIntent(alert.open)
+            IslandController.release()
+        }) { Text("Open") }
         val action = alert.reply
         val extraActions = alert.actions.filter { it !== action && !it.title.isNullOrBlank() }
         if (extraActions.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
