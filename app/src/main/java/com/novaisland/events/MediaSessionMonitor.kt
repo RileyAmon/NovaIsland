@@ -39,12 +39,10 @@ class MediaSessionMonitor(
 
     fun refresh() {
         val sessions = runCatching { manager.getActiveSessions(listenerComponent) }.getOrNull().orEmpty()
-        val candidate = sessions.firstOrNull { controller ->
-            val s = controller.playbackState?.state
-            s == PlaybackState.STATE_PLAYING ||
-                s == PlaybackState.STATE_BUFFERING ||
-                s == PlaybackState.STATE_PAUSED
-        }
+        // Prefer an actively audible session over stale paused sessions from other apps.
+        val candidate = sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            ?: sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_BUFFERING }
+            ?: sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PAUSED }
         if (candidate?.sessionToken != active?.sessionToken) {
             active?.unregisterCallback(callback)
             active = candidate
