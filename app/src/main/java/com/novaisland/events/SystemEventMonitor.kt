@@ -41,6 +41,22 @@ class SystemEventMonitor(private val context: Context) {
                     val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
                     IslandController.setBluetooth(state == BluetoothAdapter.STATE_ON)
                 }
+                PowerManager.ACTION_POWER_SAVE_MODE_CHANGED -> {
+                    IslandController.setBatterySaver(context.getSystemService(PowerManager::class.java).isPowerSaveMode)
+                }
+                AudioManager.RINGER_MODE_CHANGED_ACTION -> {
+                    val audio = context.getSystemService(AudioManager::class.java)
+                    val previous = IslandController.state.value.ringerMode
+                    IslandController.setRingerMode(audio.ringerMode)
+                    if (previous != audio.ringerMode) {
+                        val label = when (audio.ringerMode) {
+                            AudioManager.RINGER_MODE_SILENT -> "Silent mode"
+                            AudioManager.RINGER_MODE_VIBRATE -> "Vibrate mode"
+                            else -> "Ring mode"
+                        }
+                        IslandController.show(com.novaisland.model.Alert(label, "Sound profile changed", null))
+                    }
+                }
             }
         }
     }
