@@ -2,6 +2,9 @@ package com.novaisland.events
 
 import android.app.Notification
 import android.content.ComponentName
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.media.session.MediaSessionManager
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -31,8 +34,28 @@ class IslandNotificationListener : NotificationListenerService() {
         val title = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return
         val hidden = !IslandController.settings.value.previews || n.visibility == Notification.VISIBILITY_SECRET
         val text = if (hidden) "" else n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
-        IslandController.show(Alert(if (hidden) "New notification" else title, text, n.contentIntent,
-            if (hidden) null else n.actions?.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }))
+        val actions = if (hidden) emptyList() else n.actions?.toList().orEmpty()
+        val reply = actions.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }
+        val icon = runCatching { drawableToBitmap(packageManager.getApplicationIcon(sbn.packageName)) }.getOrNull()
+        IslandController.show(Alert(
+            if (hidden) "New notification" else title,
+            text,
+            n.contentIntent,
+            reply,
+            actions,
+            sbn.packageName,
+            icon
+        ))
+    }
+
+    private fun drawableToBitmap(drawable: Drawable): Bitmap {
+        val width = drawable.intrinsicWidth.coerceAtLeast(1).coerceAtMost(192)
+        val height = drawable.intrinsicHeight.coerceAtLeast(1).coerceAtMost(192)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        drawable.setBounds(0, 0, width, height)
+        drawable.draw(canvas)
+        return bitmap
     }
 
     companion object { var media: MediaSessionMonitor? = null }
