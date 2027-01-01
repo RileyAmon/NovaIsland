@@ -101,9 +101,10 @@ private fun Pill() {
     val active = alert != null || s.title != null || s.timer > 0
     val open = alert != null || (s.expanded && (s.title != null || s.timer > 0))
     val width by animateDpAsState(
-        if (open) 344.dp else if (active) (set.width + 90).dp else set.width.dp,
+        if (open) set.expandedWidth.dp else if (active) (set.width + 90).dp else set.width.dp,
         spring(1f - set.bounce, 320f * set.speed), label = "width")
-    val radius by animateDpAsState(if (open) 34.dp else listOf(20, 12, 7)[set.shape].dp, spring(0.9f, 320f * set.speed), label = "radius")
+    val radius by animateDpAsState(if (open) set.cornerRadius.dp else listOf(20, 12, 7)[set.shape].dp, spring(0.9f, 320f * set.speed), label = "radius")
+    if (set.hideIdle && !active) return
     val blur = motionBlur(open)
     val time = "%d:%02d".format(s.timer / 60, s.timer % 60)
     val context = LocalContext.current
@@ -120,6 +121,7 @@ private fun Pill() {
 
     Column(Modifier.padding(top = set.y.dp).width(width).clip(RoundedCornerShape(radius))
         .background(Color.Black)
+        .border(0.55.dp, Color.White.copy(alpha = if (open) 0.14f else 0.08f), RoundedCornerShape(radius))
         .background(Brush.verticalGradient(0f to Color.Transparent, 0.3f to Color.Transparent,
             1f to if (open && alert == null && s.timer == 0) tint else Color.Transparent))
         .combinedClickable(onLongClick = { IslandController.toggle() }) {
@@ -131,7 +133,7 @@ private fun Pill() {
         }) {
         Row(Modifier.fillMaxWidth().height(32.dp).blur(blur, BlurredEdgeTreatment.Unbounded).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            if (active) {
+            if (active && !open) {
                 if (alert != null) Glyph(Icons.Rounded.NotificationsActive, accent())
                 else if (s.timer > 0) Glyph(Icons.Rounded.Timer, Color(0xFFFFA726))
                 else Art(22)
@@ -161,7 +163,7 @@ private fun Player(s: IslandState, tint: Color) {
     LaunchedEffect(Unit) { while (true) { now = SystemClock.elapsedRealtime(); delay(500) } }
     val pos = (s.pos + if (s.playing) (now - s.at).coerceAtLeast(0) else 0).coerceIn(0, s.dur.coerceAtLeast(0))
     fun clock(ms: Long) = "%d:%02d".format(ms / 60000, ms / 1000 % 60)
-    Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 10.dp)) {
+    Column(Modifier.padding(horizontal = IslandController.settings.collectAsState().value.innerPad.dp).padding(bottom = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Art(64)
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
