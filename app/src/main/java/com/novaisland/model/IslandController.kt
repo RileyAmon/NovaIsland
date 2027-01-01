@@ -12,7 +12,8 @@ data class Alert(
     val open: PendingIntent?,
     val reply: android.app.Notification.Action? = null,
     val actions: List<android.app.Notification.Action> = emptyList(),
-    val packageName: String = "",\n    val appIcon: Bitmap? = null
+    val packageName: String = "",
+    val appIcon: Bitmap? = null
 )
 data class IslandState(
     val battery: Int = 0, val charging: Boolean = false, val batterySaver: Boolean = false,
