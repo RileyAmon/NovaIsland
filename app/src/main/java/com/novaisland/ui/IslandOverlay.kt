@@ -54,7 +54,7 @@ fun Island() {
     val s = raw.copy(title = raw.title.takeIf { set.music }, timer = if (set.timers) raw.timer else 0)
     // A second activity splits off into its own bubble.
     val busy = s.title != null || s.timer > 0
-    val note = s.alert != null && busy && !s.hold
+    val note = s.alert != null && s.bubbleVisible && busy && !s.hold
     val split = set.bubble && !s.expanded && !s.hold && (note || (s.timer > 0 && s.title != null))
     Row {
         if (split) Spacer(Modifier.width(42.dp)) // keeps the pill centred on the camera
