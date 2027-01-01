@@ -28,6 +28,8 @@ fun MainScreen() {
                 Button({ context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text("Open notification access") }
                 Text("Island vertical position: ${s.y.toInt()}")
                 Slider(s.y, { IslandController.save(context, s.copy(y = it)) }, valueRange = 0f..24f)
+                Text("Capsule height: ${s.capsuleHeight.toInt()} dp")
+                Slider(s.capsuleHeight, { IslandController.save(context, s.copy(capsuleHeight = it)) }, valueRange = 24f..48f)
                 Text("Island width: ${s.width.toInt()}")
                 Slider(s.width, { IslandController.save(context, s.copy(width = it)) }, valueRange = 80f..180f)
                 Text("Expanded island width: ${s.expandedWidth.toInt()} dp")
