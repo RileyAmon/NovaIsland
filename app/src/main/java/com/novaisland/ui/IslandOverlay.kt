@@ -108,13 +108,14 @@ private fun Pill() {
     val blur = motionBlur(open)
     val time = "%d:%02d".format(s.timer / 60, s.timer % 60)
     val context = LocalContext.current
-    val tint by animateColorAsState(remember(s.art) {
-        val pixel = s.art?.let { runCatching { Bitmap.createScaledBitmap(it, 1, 1, true).getPixel(0, 0) }.getOrNull() }
+    val tint by animateColorAsState(remember(s.art, s.alert?.accentColor) {
+        val notificationColor = s.alert?.accentColor
+        if (notificationColor != null) Color(notificationColor) else s.art?.let { runCatching { Bitmap.createScaledBitmap(it, 1, 1, true).getPixel(0, 0) }.getOrNull() }
         if (pixel == null) Color(0xFF333338) else {
             val hsv = FloatArray(3)
             android.graphics.Color.colorToHSV(pixel, hsv)
             Color.hsv(hsv[0], (hsv[1] * 1.2f).coerceAtMost(1f), hsv[2].coerceIn(0.45f, 0.75f))
-        }
+        } ?: Color(0xFF333338)
     }, tween(500), label = "tint")
     var last by remember { mutableStateOf(alert) }
     if (alert != null) last = alert
