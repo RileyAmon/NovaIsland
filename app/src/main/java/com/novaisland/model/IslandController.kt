@@ -91,12 +91,16 @@ object IslandController {
             delay((settings.value.secs * 1000).toLong().coerceAtLeast(500))
             state.update { it.copy(alert=null, expanded=false) }
         }
-        bubbleJob = scope.launch {\n            delay((settings.value.bubbleSecs * 1000).toLong().coerceAtLeast(500))\n            state.update { it.copy(bubbleVisible=false) }\n        }
+        bubbleJob = scope.launch {
+            delay((settings.value.bubbleSecs * 1000).toLong().coerceAtLeast(500))
+            state.update { it.copy(bubbleVisible=false) }
+        }
     }
     fun hold() { alertJob?.cancel(); state.update { it.copy(hold=true, expanded=true) } }
     fun release() {
         alertJob?.cancel()
-        bubbleJob?.cancel()\n        state.update { it.copy(hold=false, alert=null, bubbleVisible=false, expanded=false) }
+        bubbleJob?.cancel()
+        state.update { it.copy(hold=false, alert=null, bubbleVisible=false, expanded=false) }
     }
     fun collapse() { if (state.value.hold) release() else state.update { it.copy(expanded=false) } }
     fun timer(seconds: Int) {
