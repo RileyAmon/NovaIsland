@@ -10,7 +10,9 @@ import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.os.BatteryManager\nimport android.os.PowerManager\nimport android.media.AudioManager
+import android.os.BatteryManager
+import android.os.PowerManager
+import android.media.AudioManager
 import androidx.core.content.ContextCompat
 import com.novaisland.model.IslandController
 
@@ -55,7 +57,9 @@ class SystemEventMonitor(private val context: Context) {
         if (registered) return
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED)
-            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)\n            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)\n            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
+            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
         }
         ContextCompat.registerReceiver(context, batteryAndBluetooth, filter, ContextCompat.RECEIVER_EXPORTED)
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -65,7 +69,10 @@ class SystemEventMonitor(private val context: Context) {
         val initial = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         if (initial != null) batteryAndBluetooth.onReceive(context, initial)
 
-        IslandController.setBatterySaver(context.getSystemService(PowerManager::class.java).isPowerSaveMode)\n        IslandController.setRingerMode(context.getSystemService(AudioManager::class.java).ringerMode)\n\n        if (ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT)
+        IslandController.setBatterySaver(context.getSystemService(PowerManager::class.java).isPowerSaveMode)
+        IslandController.setRingerMode(context.getSystemService(AudioManager::class.java).ringerMode)
+
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT)
             == PackageManager.PERMISSION_GRANTED) {
             val adapter = BluetoothAdapter.getDefaultAdapter()
             IslandController.setBluetooth(adapter?.isEnabled == true)
