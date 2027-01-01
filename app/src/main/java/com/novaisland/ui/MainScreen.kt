@@ -26,9 +26,9 @@ fun MainScreen() {
                 Button({ context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Open accessibility") }
                 Text("2. Allow notification access for alerts and music")
                 Button({ context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text("Open notification access") }
-                Text("Island height: ${s.y.toInt()}")
+                Text("Island vertical position: ${s.y.toInt()}")
                 Slider(s.y, { IslandController.save(context, s.copy(y = it)) }, valueRange = 0f..24f)
-                Text("Island height offset: ${s.y.toInt()}")\n                Text("Island width: ${s.width.toInt()}")
+                Text("Island width: ${s.width.toInt()}")
                 Slider(s.width, { IslandController.save(context, s.copy(width = it)) }, valueRange = 80f..180f)
                 Text("Expanded island width: ${s.expandedWidth.toInt()} dp")
                 Slider(s.expandedWidth, { IslandController.save(context, s.copy(expandedWidth = it)) }, valueRange = 260f..420f)
